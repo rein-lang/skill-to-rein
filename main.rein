@@ -1,0 +1,32 @@
+import { plan_program } from "./plan_program";
+import { write_program } from "./write_program";
+
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the empty folder that gets the new Rein program. */
+  folder: string;
+}
+
+interface Progress {
+  /** Which work files does `.skill-to-rein/` hold from an earlier run? */
+  state: "none" | "plan";
+}
+
+/**
+ * Convert an agent skill to a Rein program. The decisions of the skill
+ * go to the program. The knowledge stays in the skill.
+ */
+export default async function main({ skill, folder }: Input) {
+  /** How far did an earlier run get? */
+  const progress: Progress = await request(`Run scripts/resume.sh
+  ${folder} from this program's folder. Answer state with the line it
+  prints.`);
+
+  switch (progress.state) {
+    case "plan":
+      return write_program(skill=skill, folder=folder);
+    case "none":
+      return plan_program(skill=skill, folder=folder);
+  }
+}

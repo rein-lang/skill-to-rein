@@ -1,0 +1,35 @@
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the folder that holds the new Rein program. */
+  folder: string;
+}
+
+interface Trim {
+  /** Does the user want the steps removed from the skill? */
+  wanted: boolean;
+}
+
+/**
+ * Keep the approved program. Remove the steps from the skill when the
+ * user wants that, so the skill keeps only knowledge.
+ */
+export default async function save({ skill, folder }: Input) {
+  /** Should the skill lose the steps that moved to the program? */
+  const trim: Trim = await request(`Ask the user if ${skill}/SKILL.md
+  should keep only its knowledge, with a line that tells the agent to
+  run the new program for the steps. Answer wanted.`);
+
+  if (trim.wanted) {
+    return `Edit ${skill}/SKILL.md. Remove each step and decision that
+    \`${folder}/.skill-to-rein/plan.md\` moved to the program. Add one
+    line that tells the agent to run the program in ${folder} for the
+    task. Keep the knowledge. Then delete \`${folder}/.skill-to-rein/\`
+    and show the user the new program and the new SKILL.md.`;
+  }
+
+  return `The program is approved. Delete \`${folder}/.skill-to-rein/\`.
+  Show the user how to run it: \`rein install -g ${folder}\`, then
+  \`rein step <name> --input ...\` with the inputs of \`main.rein\`.
+  ${skill} stays as it is.`;
+}

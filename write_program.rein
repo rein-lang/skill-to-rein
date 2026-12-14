@@ -1,0 +1,57 @@
+import { review } from "./write_program/review";
+
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the folder that gets the new Rein program. */
+  folder: string;
+}
+
+interface Check {
+  /** What does `scripts/check.sh` report? */
+  result: "clean" | "problems" | "no rein";
+}
+
+/**
+ * A subagent writes the program from the plan. A script checks it with
+ * `rein check`.
+ */
+export default async function write_program({ skill, folder }: Input) {
+  /** Did the subagent write the program? */
+  const done: boolean = await request(
+    delegate(model=`use a strong model`, task=`Read
+    \`${folder}/.skill-to-rein/plan.md\`, ${skill}/SKILL.md, the Rein
+    reference at https://rein-lang.com/docs/reference/spec and the
+    program https://github.com/rein-lang/logo-creation as a model.
+    If \`${folder}/.skill-to-rein/feedback.md\` exists, change only what
+    it asks, then delete it. Otherwise write the program in ${folder}:
+    one function per \`.rein\` file, \`main.rein\` as the entry, each
+    decision as a typed answer (a boolean or a union of strings), each
+    shell step as a script in \`scripts/\`, and \`rein.json\`,
+    \`package.json\` and \`README.md\` as in the published program. A
+    step that needs knowledge from the skill names the skill. Answer yes
+    when \`main.rein\` exists.`),
+  );
+
+  if (!done) {
+    return askUser(question=`The program in ${folder} was not written.
+    Write it again, or stop?`);
+  }
+
+  /** Does the program pass `rein check`? */
+  const check: Check = await request(`Run scripts/check.sh ${folder}
+  from this program's folder. When it reports "problems", fix each
+  error and warning it prints and run it again, at most three times.
+  Answer result with the last line it prints.`);
+
+  switch (check.result) {
+    case "clean":
+      return review(skill=skill, folder=folder);
+    case "problems":
+      return askUser(question=`The program in ${folder} still fails
+      \`rein check\`. Fix it by hand, or write it again?`);
+    case "no rein":
+      return `Install the Rein CLI (see rein-lang.com/docs). Then start
+      skill-to-rein again for ${skill} and ${folder}. It finds the plan.`;
+  }
+}

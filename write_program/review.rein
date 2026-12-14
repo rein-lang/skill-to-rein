@@ -1,0 +1,38 @@
+import { save } from "./review/save";
+
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the folder that holds the new Rein program. */
+  folder: string;
+}
+
+interface Verdict {
+  /** What does the user say about the program? */
+  choice: "approve" | "change" | "start over";
+}
+
+/**
+ * Show the program graph to the user. The user approves it, asks for
+ * changes, or starts over.
+ */
+export default async function review({ skill, folder }: Input) {
+  /** What does the user decide? */
+  const verdict: Verdict = await request(`Run \`rein graph\` in ${folder}.
+  Show the user the graph, the list of files, and the part of the skill
+  that stays a skill, from \`${folder}/.skill-to-rein/plan.md\`. Ask if
+  they approve the program, want changes, or want to start over.`);
+
+  switch (verdict.choice) {
+    case "approve":
+      return save(skill=skill, folder=folder);
+    case "change":
+      return `Ask the user what to change. Write the answer to
+      \`${folder}/.skill-to-rein/feedback.md\`. Then start skill-to-rein
+      again for ${skill} and ${folder}. It finds the plan and applies
+      the feedback.`;
+    case "start over":
+      return `Delete \`${folder}/.skill-to-rein/\` and each program file
+      in ${folder}. Then start skill-to-rein again for ${skill}.`;
+  }
+}

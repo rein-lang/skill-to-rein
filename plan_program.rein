@@ -1,0 +1,51 @@
+import { write_program } from "./write_program";
+
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the empty folder that gets the new Rein program. */
+  folder: string;
+}
+
+interface Plan {
+  /** Did you find and read `SKILL.md`? */
+  found: boolean;
+  /** What does the skill hold? */
+  content: "steps and decisions" | "knowledge only";
+  /** Did you write `.skill-to-rein/plan.md` in the folder? */
+  written: boolean;
+}
+
+/**
+ * Read the skill and split it: steps and decisions go to the program,
+ * knowledge stays in the skill. Write the split as a plan.
+ */
+export default async function plan_program({ skill, folder }: Input) {
+  /** What does the skill hold, and is the plan written? */
+  const plan: Plan = await request(`Read ${skill}/SKILL.md and each
+  file it links to. Steps and decisions: an order of steps, each "if",
+  "unless" or "otherwise", each "never skip" or "IMPORTANT" rule, each
+  question for the user. Knowledge: conventions, tool usage, facts. If
+  the skill has steps and decisions, run scripts/new-plan.sh ${folder}
+  from this program's folder and fill in each section of
+  \`${folder}/.skill-to-rein/plan.md\` that it writes. Answer found,
+  content and written.`);
+
+  if (!plan.found) {
+    return askUser(question=`I found no SKILL.md in ${skill}. Where is
+    the skill folder?`);
+  }
+
+  if (plan.content == "knowledge only") {
+    return `${skill} holds only knowledge: no steps and no decisions.
+    Tell the user to keep it as a skill. A Rein program adds nothing
+    here. Delete \`${folder}/.skill-to-rein/\` if it exists.`;
+  }
+
+  if (!plan.written) {
+    return askUser(question=`scripts/new-plan.sh did not write the plan
+    for ${folder}. What went wrong?`);
+  }
+
+  return write_program(skill=skill, folder=folder);
+}
