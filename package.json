@@ -1,12 +1,12 @@
 {
   "name": "skill-to-rein",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Convert an agent skill to a Rein program: split the steps and decisions from the knowledge, write the program, check it with rein check, and keep the knowledge in the skill.",
   "license": "MIT",
   "repository": "github:rein-lang/skill-to-rein",
   "keywords": ["rein", "skills", "agent-skills", "converter", "migration"],
   "files": ["**/*.rein", "scripts/", "README.md", "rein.json"],
   "engines": {
-    "rein": "^0.1.4"
+    "rein": "^0.1.39"
   }
 }

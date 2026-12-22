@@ -17,6 +17,7 @@ interface Progress {
  * Convert an agent skill to a Rein program. The decisions of the skill
  * go to the program. The knowledge stays in the skill.
  */
+@timeout(0)
 export default async function main({ skill, folder }: Input) {
   /** How far did an earlier run get? */
   const progress: Progress = await request(`Run scripts/resume.sh
