@@ -27,6 +27,7 @@ interface Input {
 /**
  * Decide the next step.
  */
+@timeout(0)
 export default function main({ green }: Input) {
   if (green) {
     return `Merge the PR.`;
