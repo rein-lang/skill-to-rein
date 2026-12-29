@@ -1,4 +1,4 @@
-import { review } from "./write_program/review";
+import { after_check } from "./write_program/after_check";
 
 interface Input {
   /** The path of the skill folder, the folder that holds `SKILL.md`. */
@@ -9,12 +9,14 @@ interface Input {
 
 interface Check {
   /** What does `scripts/check.sh` report? */
-  result: "clean" | "problems" | "no rein";
+  result: "clean" | "problems" | "build failed" | "no rein" | "no cargo";
+  /** The first error line it prints, or `-`. */
+  error: string;
 }
 
 /**
  * A subagent writes the program from the plan. A script checks it with
- * `rein check`.
+ * `rein check` and builds its Rust scripts.
  */
 export default async function write_program({ skill, folder }: Input) {
   /** Did the subagent write the program? */
@@ -29,7 +31,9 @@ export default async function write_program({ skill, folder }: Input) {
     decision as a typed answer (a boolean or a union of strings), each
     script step as a Rust binary of one Cargo package in \`scripts/\`,
     run with \`cargo run\`, never a Shell or Python file, and
-    \`rein.json\`, \`package.json\` and \`README.md\` as in the model. A
+    \`rein.json\`, \`package.json\` and \`README.md\` with the same fields
+    and sections as in the logo-creation program. When the program has
+    scripts, its \`README.md\` says that it needs Rust. A
     step that needs knowledge from the skill names the skill. Answer yes
     when \`main.rein\` exists.`),
   );
@@ -39,20 +43,13 @@ export default async function write_program({ skill, folder }: Input) {
     Write it again, or stop?`);
   }
 
-  /** Does the program pass `rein check`? */
+  /** Does the program pass `rein check`, and do its scripts build? */
   const check: Check = await request(`Run scripts/check.sh ${folder}
-  from this program's folder. When it reports "problems", fix each
-  error and warning it prints and run it again, at most three times.
-  Answer result with the last line it prints.`);
+  from this program's folder. When it reports "problems" or "build
+  failed", fix each error and warning it prints and run it again, at most
+  three times. Answer result with the last line it prints, and error with
+  the first error line, or "-".`);
 
-  switch (check.result) {
-    case "clean":
-      return review(skill=skill, folder=folder);
-    case "problems":
-      return askUser(question=`The program in ${folder} still fails
-      \`rein check\`. Fix it by hand, or write it again?`);
-    case "no rein":
-      return `Install the Rein CLI (see rein-lang.com/docs). Then start
-      skill-to-rein again for ${skill} and ${folder}. It finds the plan.`;
-  }
+  return after_check(skill=skill, folder=folder, result=check.result,
+    error=check.error);
 }

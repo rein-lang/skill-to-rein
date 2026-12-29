@@ -1,0 +1,38 @@
+import { review } from "./after_check/review";
+
+interface Input {
+  /** The path of the skill folder, the folder that holds `SKILL.md`. */
+  skill: string;
+  /** The path of the folder that holds the new Rein program. */
+  folder: string;
+  /** The last line of `scripts/check.sh`. */
+  result: "clean" | "problems" | "build failed" | "no rein" | "no cargo";
+  /** The first error line of `scripts/check.sh`, or `-`. */
+  error: string;
+}
+
+/**
+ * A clean program goes to the review. Else say why the check failed, and
+ * what to do next.
+ */
+export default function after_check({ skill, folder, result,
+  error }: Input) {
+  switch (result) {
+    case "clean":
+      return review(skill=skill, folder=folder);
+    case "problems":
+      return askUser(question=`The program in ${folder} still fails
+      \`rein check\`: ${error}. Fix it by hand, or write it again?`);
+    case "build failed":
+      return askUser(question=`The Rust scripts in ${folder}/scripts still
+      do not build: ${error}. Fix them by hand, or write the program
+      again?`);
+    case "no rein":
+      return `Install the Rein CLI (see rein-lang.com/docs). Then start
+      skill-to-rein again for ${skill} and ${folder}. It finds the plan.`;
+    case "no cargo":
+      return `The new program has Rust scripts, and cargo is not installed.
+      Install Rust (see rust-lang.org/tools/install). Then start
+      skill-to-rein again for ${skill} and ${folder}. It finds the plan.`;
+  }
+}
