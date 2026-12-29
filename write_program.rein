@@ -27,8 +27,9 @@ export default async function write_program({ skill, folder }: Input) {
     it asks, then delete it. Otherwise write the program in ${folder}:
     one function per \`.rein\` file, \`main.rein\` as the entry, each
     decision as a typed answer (a boolean or a union of strings), each
-    shell step as a script in \`scripts/\`, and \`rein.json\`,
-    \`package.json\` and \`README.md\` as in the published program. A
+    script step as a Rust binary of one Cargo package in \`scripts/\`,
+    run with \`cargo run\`, never a Shell or Python file, and
+    \`rein.json\`, \`package.json\` and \`README.md\` as in the model. A
     step that needs knowledge from the skill names the skill. Answer yes
     when \`main.rein\` exists.`),
   );

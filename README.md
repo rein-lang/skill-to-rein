@@ -58,7 +58,7 @@ flowchart TD
 
 ## Output
 
-The program writes a Rein program to `<folder>/`: the `.rein` files, `scripts/`, `rein.json`, `package.json` and `README.md`. When the user wants it, the program also edits `SKILL.md`: the steps go, the knowledge stays, and one line tells the agent to run the new program.
+The program writes a Rein program to `<folder>/`: the `.rein` files, `scripts/` (one Cargo package, because each script is Rust), `rein.json`, `package.json` and `README.md`. When the user wants it, the program also edits `SKILL.md`: the steps go, the knowledge stays, and one line tells the agent to run the new program.
 
 Work files go to `<folder>/.skill-to-rein/`. The program deletes that folder at the end.
 

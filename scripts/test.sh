@@ -11,6 +11,8 @@ last() { tail -n 1 "$tmp/out.log"; }
 test "$("$here/resume.sh" "$tmp/p")" = "none"
 "$here/new-plan.sh" "$tmp/p" > /dev/null
 grep -q "^## Stays in the skill$" "$tmp/p/.skill-to-rein/plan.md"
+grep -q "becomes a Rust binary in" "$tmp/p/.skill-to-rein/plan.md"
+grep -q "never a Shell or" "$here/../write_program.rein"
 test "$("$here/resume.sh" "$tmp/p")" = "plan"
 
 if "$here/check.sh" "$tmp/p" > "$tmp/out.log"; then

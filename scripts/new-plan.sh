@@ -18,7 +18,8 @@ function or instruction that each answer leads to.
 
 ## Scripts
 
-One line per shell step that becomes a script in `scripts/`.
+One line per script step that becomes a Rust binary in `scripts/`. Never
+Shell or Python. A step that is one command needs no script.
 
 ## Stays in the skill
 
